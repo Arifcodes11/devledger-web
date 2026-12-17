@@ -6,7 +6,7 @@ DevLedger is a Hacker News 2.0 community: post technology stories, discuss
 them, like what is useful, and search the whole archive by asking questions
 in plain English (natural-language AI search with ranked sources).
 
-- **Live app:** https://devledger-web.vercel.app
+- **Live app:** https://getdevledger.vercel.app
 - **Backend:** [devledger-api](https://github.com/Arifcodes11/devledger-api) — live API https://devledger-api-ynsy.onrender.com
 - **Built:** 2025
 - **Demo login:** `demo@devledger.app` / `Demo@12345` (one-click button on the log-in page)
@@ -62,7 +62,7 @@ npm run dev                  # http://localhost:4000
 1. Import this repo into **Vercel** (Hobby plan, Next.js preset).
 2. Set `NEXT_PUBLIC_SERVER_URL=https://devledger-api-ynsy.onrender.com`.
 3. Deploy. Then set the API's `WEB_CLIENT_URL` to the Vercel URL
-   (`https://devledger-web.vercel.app`) so CORS + auth trust the origin.
+   (`https://getdevledger.vercel.app`) so CORS + auth trust the origin.
 
 Note: the Render free API sleeps when idle; the first request after a
 while can take up to a minute. The UI shows a "waking up" message and
