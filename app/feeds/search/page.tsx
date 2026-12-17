@@ -5,7 +5,7 @@ import SearchResults from "./components/SearchResults";
 export default function SearchPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 pb-16">
-      <h1 className="font-display text-4xl font-semibold">Search DevLedger</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Search DevLedger</h1>
       <Suspense
         fallback={
           <div className="flex justify-center p-8">

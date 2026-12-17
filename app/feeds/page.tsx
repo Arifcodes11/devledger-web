@@ -102,11 +102,11 @@ const FeedPage = () => {
   return (
     <div className="relative pb-16">
       <div className="mx-auto flex max-w-4xl flex-col items-stretch gap-4 px-4">
-        <header className="reveal border-b-2 border-foreground/60 pb-4">
-          <p className="text-[11px] font-semibold tracking-[0.22em] text-primary uppercase">
-            The front page · {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+        <header className="reveal pt-4 pb-2">
+          <p className="text-sm font-medium text-muted-foreground">
+            {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
           </p>
-          <h1 className="font-display pt-2 text-4xl font-semibold sm:text-5xl">
+          <h1 className="pt-1.5 text-3xl font-bold tracking-tight sm:text-4xl">
             Latest on DevLedger
           </h1>
         </header>
@@ -123,24 +123,24 @@ const FeedPage = () => {
           data.data.map((post, index) => (
             <Card
               key={post.id}
-              className="reveal group w-full overflow-hidden border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+              className="reveal group w-full overflow-hidden rounded-2xl border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
               style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
             >
-              <CardHeader className="flex flex-row items-baseline gap-4">
-                <span className="font-display shrink-0 text-2xl font-semibold text-primary/80 tabular-nums">
+              <CardHeader className="flex flex-row items-start gap-4">
+                <span className="mt-0.5 shrink-0 rounded-lg bg-accent px-2 py-1 text-xs font-bold text-primary tabular-nums">
                   {String((page - 1) * limit + index + 1).padStart(2, "0")}
                 </span>
-                <h2 className="font-display text-2xl font-semibold text-balance">
+                <h2 className="text-xl font-semibold tracking-tight text-balance">
                   <Link
                     href={`/posts/${post.id}`}
-                    className="transition-colors group-hover:text-primary hover:underline hover:underline-offset-4"
+                    className="transition-colors group-hover:text-primary"
                   >
                     {post.title}
                   </Link>
                 </h2>
               </CardHeader>
 
-              <CardContent className="sm:pl-16">
+              <CardContent className="sm:pl-[4.25rem]">
                 <p className="leading-relaxed whitespace-pre-line text-muted-foreground">
                   {post.text.length > 280
                     ? `${post.text.slice(0, 280)}...`
@@ -149,14 +149,14 @@ const FeedPage = () => {
                 {post.text.length > 280 && (
                   <Link
                     href={`/posts/${post.id}`}
-                    className="mt-2 inline-block text-sm text-primary hover:underline hover:underline-offset-2 dark:text-blue-400"
+                    className="mt-2 inline-block text-sm font-medium text-primary hover:underline hover:underline-offset-2"
                   >
                     Read more
                   </Link>
                 )}
               </CardContent>
 
-              <CardFooter className="flex flex-col items-start justify-between gap-3 border-t bg-muted/35 sm:flex-row sm:items-center sm:pl-16">
+              <CardFooter className="flex flex-col items-start justify-between gap-3 border-t sm:flex-row sm:items-center sm:pl-[4.25rem]">
                 <span className="text-xs text-muted-foreground">
                   by{" "}
                   <Link
@@ -173,7 +173,7 @@ const FeedPage = () => {
                     <div className="flex items-center">
                       <Link
                         href={`/posts/${post.id}`}
-                        className="text-primary whitespace-nowrap hover:underline dark:text-blue-400"
+                        className="font-medium text-primary whitespace-nowrap hover:underline"
                       >
                         Comments
                       </Link>

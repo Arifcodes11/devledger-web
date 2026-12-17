@@ -44,7 +44,7 @@ const PostPage = async ({
         </Link>
         <Card className="w-full border-border bg-card shadow-sm">
           <CardHeader>
-            <h1 className="font-display text-3xl font-semibold text-balance sm:text-4xl">{data.title}</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{data.title}</h1>
           </CardHeader>
 
           <CardContent>
@@ -73,7 +73,7 @@ const PostPage = async ({
           </CardFooter>
         </Card>
 
-        <h2 className="font-display border-b border-border pt-4 pb-2 text-2xl font-semibold">Discussion</h2>
+        <h2 className="border-b border-border pt-4 pb-3 text-xl font-bold tracking-tight">Discussion</h2>
         <CommentForm postId={data.id} />
         <CommentList postId={data.id} />
       </div>

@@ -74,9 +74,9 @@ export const LogInCard = () => {
 
   
   return (
-    <Card className="reveal w-full max-w-md border-border bg-card shadow-xl">
+    <Card className="reveal w-full max-w-md rounded-2xl border-border bg-card shadow-lg">
       <CardHeader>
-        <div className="flex items-center gap-3"><LogoMark className="h-11 w-11" /><CardTitle className="font-display text-3xl font-semibold">Welcome back!</CardTitle></div>
+        <div className="flex items-center gap-3"><LogoMark className="h-11 w-11" /><CardTitle className="text-2xl font-bold tracking-tight">Welcome back!</CardTitle></div>
         <CardDescription>Technology news and discussion for engineers.</CardDescription>
       </CardHeader>
 

@@ -174,7 +174,7 @@ const UserProfilePage = () => {
       <div className="flex flex-col gap-4">
         {activeTab === "posts" && (
           <>
-            <h2 className="font-display mb-4 border-b border-border pb-2 text-2xl font-semibold">My Posts</h2>
+            <h2 className="mb-4 border-b border-border pb-3 text-xl font-bold tracking-tight">My Posts</h2>
             {data.posts.length === 0 ? (
               <Card>
                 <CardContent className="flex flex-col items-center justify-center gap-4 py-8 text-center">
@@ -217,7 +217,7 @@ const UserProfilePage = () => {
 
         {activeTab === "likedPosts" && (
           <>
-            <h2 className="font-display mb-4 border-b border-border pb-2 text-2xl font-semibold">Liked Posts</h2>
+            <h2 className="mb-4 border-b border-border pb-3 text-xl font-bold tracking-tight">Liked Posts</h2>
             {data.likedPosts.length === 0 ? (
               <p>No posts liked yet</p>
             ) : (
@@ -240,7 +240,7 @@ const UserProfilePage = () => {
 
         {activeTab === "commentedPosts" && (
           <>
-            <h2 className="font-display mb-4 border-b border-border pb-2 text-2xl font-semibold">Commented Posts</h2>
+            <h2 className="mb-4 border-b border-border pb-3 text-xl font-bold tracking-tight">Commented Posts</h2>
             {data.commentedPosts.length === 0 ? (
               <p>No posts commented on yet</p>
             ) : (

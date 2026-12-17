@@ -61,7 +61,7 @@ const CreatePost = () => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <div className=" rounded-xl shadow border dark:bg-[#050314] p-4 w-full max-w-6xl mx-auto mb-4">
+        <div className="w-full rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div
             className="flex items-center space-x-4 cursor-pointer"
             onClick={() => setIsOpen(true)}

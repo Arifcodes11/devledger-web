@@ -81,7 +81,7 @@ const ProfilePage = async ({
         </CardContent>
       </Card>
 
-      <h2 className="font-display mb-4 border-b border-border pb-2 text-2xl font-semibold">
+      <h2 className="mb-4 border-b border-border pb-3 text-xl font-bold tracking-tight">
         Posts by {user.name || "this member"}
       </h2>
       {user.posts.length === 0 ? (

@@ -27,14 +27,14 @@ const NavigationBar = () => {
   const [showMobileSearch, setShowMobileSearch] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 mx-auto w-full border-b-2 border-foreground/70 bg-background/92 shadow-[0_1px_0_0_var(--border)] backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <nav className="sticky top-0 z-50 mx-auto w-full border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
               href={user ? "/feeds" : "/"}
               aria-label="DevLedger home"
-              className="transition-transform duration-300 hover:-rotate-3 hover:scale-[1.03]"
+              className="transition-opacity hover:opacity-80"
             >
               <Logo />
             </Link>
