@@ -33,7 +33,6 @@ export const EditProfileSheet = ({ user }: Props) => {
     name: "",
     about: "",
     image: "",
-    email: "",
   });
 
   const queryClient = useQueryClient();
@@ -45,7 +44,6 @@ export const EditProfileSheet = ({ user }: Props) => {
         name: user.name || "",
         about: user.about || "",
         image: user.image || "",
-        email: user.email || "",
       });
     }
   }, [open, user]);
@@ -60,16 +58,18 @@ export const EditProfileSheet = ({ user }: Props) => {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to update profile");
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message || "Failed to update profile");
       }
 
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["current-user"] });
-      toast("Profile has been updated successfully 🌟");
+      toast.success("Profile updated successfully");
       setOpen(false);
     },
+    onError: (error: Error) => toast.error(error.message),
   });
 
   return (
@@ -96,11 +96,11 @@ export const EditProfileSheet = ({ user }: Props) => {
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
-          <Input
-            placeholder="Email"
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-          />
+          {user.email && (
+            <p className="text-xs text-muted-foreground">
+              Email ({user.email}) cannot be changed here.
+            </p>
+          )}
           <Input
             placeholder="Image URL"
             value={form.image}

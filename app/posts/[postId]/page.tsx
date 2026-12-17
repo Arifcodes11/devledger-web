@@ -5,10 +5,9 @@ import LikeButton from "@/app/feeds/components/like-post/LikeButton";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { serverUrl } from "@/lib/environment";
-import { forwardableHeaders } from "@/lib/extras/headers";
 import { postUserSchema } from "@/lib/extras/schemas/user";
 import Link from "next/link";
-
+import { notFound } from "next/navigation";
 import React from "react";
 
 const PostPage = async ({
@@ -18,56 +17,68 @@ const PostPage = async ({
 }) => {
   const postId = (await params).postId;
 
+  // Public read: no session cookie is forwarded (it lives on the API
+  // domain anyway). Like/comment controls check the session client-side.
   const response = await fetch(`${serverUrl}/posts/${postId}`, {
     method: "GET",
-    headers:await forwardableHeaders()
-  
+    cache: "no-store",
   });
 
-  const json = await response.json();
-  const data = postUserSchema.parse(json);
+  if (response.status === 404) {
+    notFound();
+  }
+  if (!response.ok) {
+    throw new Error("Failed to load this post. Please try again.");
+  }
+
+  const data = postUserSchema.parse(await response.json());
 
   return (
-    <>
-      <div className="relative">
-        <div className="flex flex-col items-stretch gap-4 max-w-4xl mx-auto px-4 pb-24">
-          <Card
-            key={data.id}
-            className="w-full cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900"
-          >
-            <CardHeader className="relative group">
-              <h2 className="text-xl font-semibold cursor-pointer ">
-                {data.title}
-              </h2>
-            </CardHeader>
+    <div className="relative pb-16">
+      <div className="mx-auto flex max-w-4xl flex-col items-stretch gap-4 px-4">
+        <Link
+          href="/feeds"
+          className="text-sm text-muted-foreground hover:underline"
+        >
+          ← Back to feed
+        </Link>
+        <Card className="w-full">
+          <CardHeader>
+            <h1 className="text-2xl font-bold">{data.title}</h1>
+          </CardHeader>
 
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{data.text}</p>
-            </CardContent>
+          <CardContent>
+            <p className="text-sm whitespace-pre-line text-muted-foreground">
+              {data.text}
+            </p>
+          </CardContent>
 
-            <Separator />
+          <Separator />
 
-            <CardFooter className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-2">
-              <span className="text-xs text-muted-foreground order-first sm:order-none">
-                by {data.author.name}
-                <Link href={`/users-profile/${data.authorId}`}></Link>
-              </span>
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-normal">
-                <div className="flex items-center gap-2 sm:gap-4">
-                  <LikeButton postId={data.id} />
-                </div>
-                <div className="sm:ml-4">
-                  <DeleteButton postId={data.id} authorId={data.author.id} />
-                </div>
-              </div>
-            </CardFooter>
-          </Card>
+          <CardFooter className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <span className="text-xs text-muted-foreground">
+              by{" "}
+              <Link
+                href={`/users-profile/${data.authorId}`}
+                className="hover:text-blue-600 hover:underline"
+              >
+                {data.author.name ?? "Anonymous"}
+              </Link>{" "}
+              · {new Date(data.createdAt).toLocaleString()}
+            </span>
+            <div className="flex items-center gap-4">
+              <LikeButton postId={data.id} />
+              <DeleteButton postId={data.id} authorId={data.author.id} />
+            </div>
+          </CardFooter>
+        </Card>
 
-          <CommentForm postId={data.id} />
-          <CommentList postId={data.id} />
-        </div>
+        <h2 className="pt-2 text-lg font-semibold">Discussion</h2>
+        <CommentForm postId={data.id} />
+        <CommentList postId={data.id} />
       </div>
-    </>
+    </div>
   );
 };
+
 export default PostPage;

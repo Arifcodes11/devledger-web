@@ -1,11 +1,11 @@
 import React, { Suspense } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import SearchResults from "./components/SearchResults"; // Ensure relative import
+import SearchResults from "./components/SearchResults";
 
 export default function SearchPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
-      <h1 className="text-2xl font-bold">Search Results</h1>
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 pb-16">
+      <h1 className="text-2xl font-bold">Search DevLedger</h1>
       <Suspense
         fallback={
           <div className="flex justify-center p-8">

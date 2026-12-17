@@ -17,7 +17,7 @@ import { betterAuthClient } from "@/lib/integrations/better-auth";
 import { toast } from "sonner";
 
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { z } from "zod";
 
 import { Caption } from "@/components/ui/Caption";
@@ -26,14 +26,21 @@ import { emailSchema } from "@/lib/extras/schemas/email";
 
 export const LogInCard = () => {
   const router = useRouter();
-  const { data: session } = betterAuthClient.useSession();
+  const [demoPending, setDemoPending] = useState(false);
 
-  // Redirect if already logged in
-  useEffect(() => {
-    if (session && session.user) {
-      router.push('/feeds');
+  const logInAsDemo = async () => {
+    setDemoPending(true);
+    const { error } = await betterAuthClient.signIn.email({
+      email: "demo@devledger.app",
+      password: "Demo@12345",
+    });
+    setDemoPending(false);
+    if (error) {
+      toast.error(error.message || "Demo login is unavailable right now");
+      return;
     }
-  }, [session, router]);
+    router.push("/feeds");
+  };
 
   const [logInError, setLogInError] = useState<Error | null>(null);
   const { Field, handleSubmit, Subscribe } = useForm({
@@ -55,13 +62,7 @@ export const LogInCard = () => {
           return;
         }
         // If /feeds route exists, redirect
-        try {
-          await router.push('/feeds');
-        } catch {
-          const msg = "'/feeds' route does not exist. Please create 'app/(main)/feeds/page.tsx' or the appropriate file for your feeds page.";
-          toast.error(msg);
-          setLogInError(new Error(msg));
-        }
+        router.push('/feeds');
       } catch {
         toast.error('An unexpected error occurred during login.');
         setLogInError(new Error('An unexpected error occurred during login.'));
@@ -72,10 +73,10 @@ export const LogInCard = () => {
 
   
   return (
-    <Card className="w-md">
+    <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Welcome back!</CardTitle>
-        <CardDescription>Enjoy HackerNews at its best</CardDescription>
+        <CardDescription>Technology news and discussion for engineers.</CardDescription>
       </CardHeader>
 
       <Separator />
@@ -175,6 +176,18 @@ export const LogInCard = () => {
               </Button>
             )}
           </Subscribe>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={demoPending}
+            onClick={logInAsDemo}
+          >
+            {demoPending && <RoundSpinner />}
+            Use the demo account
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            demo@devledger.app / Demo@12345
+          </p>
         </form>
       </CardContent>
 
@@ -190,7 +203,7 @@ export const LogInCard = () => {
       )}
 
       <CardContent className="flex py-2">
-        Don&apos;t have an account ??{" "}
+        Don&apos;t have an account?{" "}
         <Link
           href="/sign-up"
           className="hover:underline hover:underline-offset-4 text-blue-600 "

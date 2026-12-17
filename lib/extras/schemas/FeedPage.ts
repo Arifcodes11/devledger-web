@@ -6,7 +6,7 @@ export const postSchema = z.object({
   text: z.string(),
   author: z.object({
     id: z.string(),
-    name: z.string(),
+    name: z.string().nullable(),
   }),
 });
 

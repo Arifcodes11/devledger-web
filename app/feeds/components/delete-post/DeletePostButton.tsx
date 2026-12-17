@@ -45,6 +45,9 @@ export  default function DeleteButton({
         await tanstackQueryClient.invalidateQueries({
           queryKey: ["feeds"],
         });
+        await tanstackQueryClient.invalidateQueries({
+          queryKey: ["current-user"],
+        });
       } catch (error) {
         console.error("Error deleting post:", error);
         toast.error("Failed to delete post");

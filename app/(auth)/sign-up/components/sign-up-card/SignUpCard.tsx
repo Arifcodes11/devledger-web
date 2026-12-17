@@ -16,7 +16,7 @@ import { betterAuthClient } from "@/lib/integrations/better-auth";
 import { toast } from "sonner";
 
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
@@ -28,14 +28,6 @@ import { RoundSpinner } from "@/components/ui/spinner";
 
 export const SignUpCard = () => {
   const router = useRouter();
-  const { data: session } = betterAuthClient.useSession();
-
-  // Redirect if already logged in
-  useEffect(() => {
-    if (session && session.user) {
-      router.push('/feeds');
-    }
-  }, [session, router]);
 
   const [signUpError, setSignUpError] = useState<Error | null>(null);
   const { Field, handleSubmit, Subscribe } = useForm({
@@ -60,13 +52,7 @@ export const SignUpCard = () => {
           return;
         }
         // If /feeds route exists, redirect
-        try {
-          await router.push('/feeds');
-        } catch {
-          const msg = "'/feeds' route does not exist. Please create 'app/(main)/feeds/page.tsx' or the appropriate file for your feeds page.";
-          toast.error(msg);
-          setSignUpError(new Error(msg));
-        }
+        router.push('/feeds');
       } catch {
         toast.error('An unexpected error occurred during signup.');
         setSignUpError(new Error('An unexpected error occurred during signup.'));
@@ -74,10 +60,10 @@ export const SignUpCard = () => {
     },
   });
   return (
-    <Card className="w-md">
+    <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Create an account</CardTitle>
-        <CardDescription>Enjoy Platinum at its best!</CardDescription>
+        <CardDescription>Join DevLedger — technology news and discussion for engineers.</CardDescription>
       </CardHeader>
       <Separator />
       <CardContent>

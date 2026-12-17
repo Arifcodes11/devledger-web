@@ -18,10 +18,13 @@ import { useState } from "react";
 import { tanstackQueryClient } from "@/lib/integrations/tanstack-query";
 import { toast } from "sonner";
 import { serverUrl } from "@/lib/environment";
+import { betterAuthClient } from "@/lib/integrations/better-auth";
 
 
 const CreatePost = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const { data: session } = betterAuthClient.useSession();
+  const user = session?.user;
 
   const createPostMutation = useMutation({
     mutationFn: async ({ title, text }: { title: string; text: string }) => {
@@ -31,13 +34,18 @@ const CreatePost = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, text }),
       });
-      if (!res.ok) throw new Error("Failed to post");
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message || "Failed to post");
+      }
+      return res.json();
     },
     onSuccess: () => {
       setIsOpen(false);
       toast("Post has been created successfully.");
       tanstackQueryClient.invalidateQueries({ queryKey: ["feeds"] });
     },
+    onError: (error: Error) => toast.error(error.message),
     onSettled: () => {
       reset();
     },
@@ -59,8 +67,8 @@ const CreatePost = () => {
             onClick={() => setIsOpen(true)}
           >
             <Avatar>
-              <AvatarImage src="https://github.com/shadcn.png" alt="User" />
-              <AvatarFallback>U</AvatarFallback>
+              <AvatarImage src={user?.image || undefined} alt={user?.name || "You"} />
+              <AvatarFallback>{user?.name?.charAt(0)?.toUpperCase() || "U"}</AvatarFallback>
             </Avatar>
             <div className="flex-1 border border-blue-400 text-gray-500 px-4 py-2 rounded-full dark:hover:bg-gray-950 transition">
               Create a post
@@ -112,7 +120,7 @@ const CreatePost = () => {
                 id={field.name}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="What's on your mind?"
+                placeholder="Share the details — what happened, what did you learn?"
                 className="resize-none min-h-[120px] "
               />
             )}

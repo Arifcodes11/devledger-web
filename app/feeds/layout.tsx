@@ -1,19 +1,10 @@
 "use client";
 
-import React, { PropsWithChildren } from "react";
-import { Toaster } from "@/components/ui/sonner";
+import { PropsWithChildren } from "react";
+import { RequireAuth } from "@/components/auth/RequireAuth";
 
 const FeedLayout = ({ children }: PropsWithChildren) => {
-  return (
-    <>
-      <main className="min-h-screen">
-        <div className="mx-auto mt-4 px-4 sm:px-6 lg:px-8 max-w-7xl">
-          {children}
-        </div>
-      </main>
-      <Toaster />
-    </>
-  );
+  return <RequireAuth>{children}</RequireAuth>;
 };
 
 export default FeedLayout;

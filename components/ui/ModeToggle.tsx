@@ -24,7 +24,12 @@ export function ModeToggle() {
   if (!mounted) return null;
 
   return (
-    <div className="flex items-center ml-5" onClick={toggleTheme}>
+    <button
+      type="button"
+      aria-label="Toggle theme"
+      className="ml-2 flex items-center rounded-md p-2 hover:bg-accent"
+      onClick={toggleTheme}
+    >
 
       {resolvedTheme === "dark" ? (
         <Sun className="h-[1.2rem] w-[1.2rem]" />
@@ -32,6 +37,6 @@ export function ModeToggle() {
         <Moon className="h-[1.2rem] w-[1.2rem]" />
       )}
 <span className="sr-only">Toggle theme</span> 
-    </div>
+    </button>
   );
 }

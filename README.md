@@ -1,103 +1,80 @@
-# 📰 HackerNews Clone
+# DevLedger — Web
 
-A full-stack **HackerNews Clone** built as part of the DevIntern Challenge, mimicking core features of the popular news aggregation site, including **authentication**, **post creation**, **comments**, and **likes**. Built using **Node.js**, **Hono**, **Prisma**, **Supabase**, and **Neon.tech**.
+**Technology news and discussion for engineers.**
 
----
+DevLedger is a Hacker News 2.0 community: post technology stories, discuss
+them, like what is useful, and search the whole archive by asking questions
+in plain English (natural-language AI search with ranked sources).
 
-## 🔧 Tech Stack
+- **Live app:** https://devledger-web.vercel.app
+- **API:** https://devledger-api.onrender.com (separate repo: `devledger-api`)
+- **Demo login:** `demo@devledger.app` / `Demo@12345` (one-click button on the log-in page)
 
-- **Backend Framework:** [Hono](https://hono.dev/) (Fast, lightweight web framework)
-- **ORM:** [Prisma](https://www.prisma.io/)
-- **Database:** PostgreSQL (via [Neon.tech](https://neon.tech/))
-- **Authentication:** [Supabase Auth](https://supabase.com/)
-- **API Testing:** Postman / Thunder Client
-- **Deployment:** Local / Supabase / Neon
+## Features
 
----
+- Email/password auth (BetterAuth) with client-side route guards
+- Latest-posts feed with pagination, post creation and deletion
+- Comments with edit/delete, comment counts, optimistic likes
+- Public member profiles + private profile (my posts / liked / commented)
+- **AI search:** natural-language questions ranked over posts + comments
+  (TF-IDF retrieval, optional Gemini summary) with relevance scores
+- Keyword search, light/dark themes, cold-start-aware loading states
 
-## 📦 Features
+## Stack
 
-- 🔐 **User Authentication**
-  - Signup and Login using Supabase Auth
-  - Secure JWT-based session handling
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 ·
+shadcn/ui (Radix) · TanStack Query · BetterAuth client · Zod
 
-- 📝 **Posts**
-  - Create, Read, Update, Delete (CRUD) functionality
-  - Posts sorted by newest first
+## Architecture
 
-- 💬 **Comments**
-  - Add and view comments on posts
-  - Nested structure supported
+```
+Browser ──► Vercel (this repo, Next.js)
+   │
+   └─────► Render (devledger-api, Hono) ──► Neon Postgres
+             BetterAuth session cookie (SameSite=None; Secure)
+```
 
-- ❤️ **Likes**
-  - Like/unlike posts
-  - View like counts
+The session cookie lives on the API domain, so the frontend guards routes
+client-side with `useSession()` — Next.js middleware on the Vercel domain
+can never see the cookie. Every API fetch sends `credentials: "include"`.
 
----
+## Local setup
 
-## 🗃️ Database Schema
-
-- **User**
-  - `id`, `email`, `created_at`
-
-- **Post**
-  - `id`, `title`, `content`, `user_id`, `created_at`
-
-- **Comment**
-  - `id`, `content`, `user_id`, `post_id`, `created_at`
-
-- **Like**
-  - `id`, `user_id`, `post_id`, `created_at`
-
----
-
-## 🔌 API Endpoints
-
-### Authentication
-
-| Method | Endpoint       | Description       |
-|--------|----------------|-------------------|
-| POST   | `/signup`      | User registration |
-| POST   | `/login`       | User login        |
-
-### Posts
-
-| Method | Endpoint        | Description              |
-|--------|------------------|--------------------------|
-| GET    | `/posts`         | Get all posts            |
-| POST   | `/posts`         | Create a new post        |
-| GET    | `/posts/:id`     | Get post by ID           |
-| PATCH  | `/posts/:id`     | Update post by ID        |
-| DELETE | `/posts/:id`     | Delete post by ID        |
-
-### Comments
-
-| Method | Endpoint               | Description               |
-|--------|------------------------|---------------------------|
-| POST   | `/posts/:id/comments`  | Add comment to a post     |
-| GET    | `/posts/:id/comments`  | Get all comments for post |
-
-### Likes
-
-| Method | Endpoint           | Description           |
-|--------|--------------------|-----------------------|
-| POST   | `/posts/:id/like`  | Like or Unlike a post |
-| GET    | `/posts/:id/likes` | Get like count        |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js (v18+)
-- Supabase Project (for Auth)
-- Neon.tech or PostgreSQL DB
-- Prisma CLI
-
-### Installation
+Prerequisites: Node.js 20+, and the API running locally (see `devledger-api`).
 
 ```bash
-git clone https://github.com/your-username/hackernews-clone.git
-cd hackernews-clone
 npm install
+cp .env.example .env.local   # NEXT_PUBLIC_SERVER_URL=http://localhost:3000
+npm run dev                  # http://localhost:4000
+```
+
+## Environment variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SERVER_URL` | Yes | Public API URL, no trailing slash. Local: `http://localhost:3000` · Production: `https://devledger-api.onrender.com` |
+
+## Deployment (free tier, no card)
+
+1. Import this repo into **Vercel** (Hobby plan, Next.js preset).
+2. Set `NEXT_PUBLIC_SERVER_URL=https://devledger-api.onrender.com`.
+3. Deploy. Then set the API's `WEB_CLIENT_URL` to the Vercel URL
+   (`https://devledger-web.vercel.app`) so CORS + auth trust the origin.
+
+Note: the Render free API sleeps when idle; the first request after a
+while can take up to a minute. The UI shows a "waking up" message and
+retries the feed automatically.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Dev server on port 4000 |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+
+## Author
+
+Built by [Mohammed Arif](https://github.com/Arifcodes11) as part of the
+Stack Lane Placement 360 program (Hacker News 2.0 minor project).

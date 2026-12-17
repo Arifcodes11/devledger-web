@@ -6,6 +6,9 @@ import { tanstackQueryClient } from "@/lib/integrations/tanstack-query";
 import { betterAuthClient } from "@/lib/integrations/better-auth";
 import { RoundSpinner} from "@/components/ui/spinner";
 import { serverUrl } from "@/lib/environment";
+import type { Comment } from "@/lib/extras/schemas/comment";
+import { toast } from "sonner";
+import Link from "next/link";
 
 interface CommentFormProps {
   postId: string;
@@ -34,14 +37,29 @@ const CommentForm = ({ postId }: CommentFormProps) => {
     onSuccess: (newComment) => {
       setContent("");
 
-      // 🔥 Optimistically add comment to the cache
+      // Comments are newest-first, so the new one goes on top.
       tanstackQueryClient.setQueryData<Comment[]>(
         ["comments", postId],
-        (oldComments = []) => [...oldComments, newComment]
+        (oldComments = []) => [newComment, ...oldComments]
       );
+      tanstackQueryClient.invalidateQueries({
+        queryKey: ["comment-count", postId],
+      });
     },
+    onError: (error: Error) => toast.error(error.message),
   });
-  
+
+
+  if (!sessionUser) {
+    return (
+      <p className="mx-auto w-full max-w-3xl px-4 py-3 text-center text-sm text-muted-foreground">
+        <Link href="/log-in" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+          Log in
+        </Link>{" "}
+        to join the discussion.
+      </p>
+    );
+  }
 
   return (
     <>

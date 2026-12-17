@@ -22,7 +22,7 @@ const LikeButton = ({ postId }: { postId: string }) => {
 
   // Fetch like status
   const { data, isLoading, isError } = useQuery<LikeStatus>({
-    queryKey: ["likes", postId, isAuthenticated],
+    queryKey: ["likes", postId],
     queryFn: async () => {
       const url = `${serverUrl}/likes/${postId}`
        
@@ -76,7 +76,7 @@ const LikeButton = ({ postId }: { postId: string }) => {
       if (isAuthenticated) {
         queryClient.setQueryData<LikeStatus>(["likes", postId], (old) => ({
           liked: !old?.liked,
-          count: old?.count ? (old.liked ? old.count - 1 : old.count + 1) : 0,
+          count: Math.max(0, (old?.count ?? 0) + (old?.liked ? -1 : 1)),
         }));
       }
 
@@ -98,7 +98,7 @@ const LikeButton = ({ postId }: { postId: string }) => {
   const handleLike = () => {
     if (!isAuthenticated) {
       toast.error("Please login to like this post");
-      window.location.href = `/login?returnUrl=${encodeURIComponent(
+      window.location.href = `/log-in?returnUrl=${encodeURIComponent(
         window.location.pathname
       )}`;
       return;
@@ -118,9 +118,9 @@ const LikeButton = ({ postId }: { postId: string }) => {
 
   if (isError) {
     return (
-      <div className="flex items-center gap-2 text-red-500">
+      <div className="flex items-center gap-2 text-muted-foreground" title="Likes unavailable">
         <HeartOutline className="w-6 h-6" />
-        <span className="text-sm">Error loading likes</span>
+        <span className="text-sm">–</span>
       </div>
     );
   }

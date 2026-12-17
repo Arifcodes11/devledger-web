@@ -1,41 +1,48 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useDebounce } from "use-debounce";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 
 export const SearchBar = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const [query, setQuery] = useState("");
-  const [debouncedQuery] = useDebounce(query, 500);
+  const [debouncedQuery] = useDebounce(query, 600);
   const [isHovered, setIsHovered] = useState(false);
+  // Only navigate in response to typing. Without this guard the effect
+  // fires on mount with an empty query and bounces every page (profile,
+  // post detail, ...) back to /feeds.
+  const hasTyped = useRef(false);
 
   useEffect(() => {
-    if (debouncedQuery.trim()) {
-      router.push(
-        `/feeds/search?q=${encodeURIComponent(debouncedQuery.trim())}`
-      );
-    } else {
+    if (!hasTyped.current) return;
+    const trimmed = debouncedQuery.trim();
+    if (trimmed) {
+      router.push(`/feeds/search?q=${encodeURIComponent(trimmed)}`);
+    } else if (pathname === "/feeds/search") {
       router.push("/feeds");
     }
-  }, [debouncedQuery, router]);
+  }, [debouncedQuery, pathname, router]);
 
   return (
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="transition-all duration-300 w-full sm:w-auto"
+      className="w-full transition-all duration-300 sm:w-auto"
     >
       <Input
-        placeholder="Search posts..."
+        placeholder="Ask a question or search posts..."
+        aria-label="Search posts"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          hasTyped.current = true;
+          setQuery(e.target.value);
+        }}
         className={clsx(
-          "transition-all duration-300",
-          "border border-blue-400",
-          "w-full",
+          "w-full border-blue-400 transition-all duration-300",
           isHovered ? "sm:w-96" : "sm:w-64"
         )}
       />

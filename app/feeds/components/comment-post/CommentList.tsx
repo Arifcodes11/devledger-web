@@ -27,7 +27,7 @@ const CommentList = ({ postId }: Props) => {
     error: fetchError,
     isError,
   } = useQuery<Comment[]>({
-    queryKey: ["comments", postId,sessionUser],
+    queryKey: ["comments", postId],
     queryFn: async () => {
       const res = await fetch(`${serverUrl}/comments/${postId}`, {
         method: "GET",
@@ -59,6 +59,7 @@ const CommentList = ({ postId }: Props) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["comments", postId] });
+      queryClient.invalidateQueries({ queryKey: ["comment-count", postId] });
       setError(null);
     },
     onError: (error: Error) => {
@@ -124,7 +125,7 @@ const CommentList = ({ postId }: Props) => {
       )}
 
       {!comments || comments.length === 0 ? (
-        <p className="text-gray-500 text-center">No comments yet.</p>
+        <p className="text-muted-foreground text-center">No comments yet. Start the discussion.</p>
       ) : (
         comments.map((comment) => {
           const isAuthor = sessionUser?.user.id === comment.user.id;
@@ -171,7 +172,7 @@ const CommentList = ({ postId }: Props) => {
               ) : (
                 <div>
                   <div className="text-m font-extrabold  text-gray-800 dark:text-gray-100">
-                    {comment.user.name}
+                    {comment.user.name ?? "Anonymous"}
                   </div>
                   <p className="text-sm text-gray-700 dark:text-gray-200 break-words">
                     {comment.content}

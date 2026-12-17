@@ -33,7 +33,7 @@ const commentedPostSchema = z.object({
 export const userSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
-  email: z.string().nullable(),
+  email: z.string().nullable().optional(),
   about: z.string().nullable(),
   image: z.string().nullable(),
   createdAt: z.string().datetime(),

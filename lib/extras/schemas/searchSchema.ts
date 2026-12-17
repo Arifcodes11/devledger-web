@@ -10,7 +10,7 @@ export const postSchema = z.object({
       z.string(),
       z.object({
         id: z.string(),
-        name: z.string(),
+        name: z.string().nullable(),
         image: z.string().nullable().optional(),
       }),
     ])

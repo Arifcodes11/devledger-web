@@ -6,48 +6,60 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { feedSchema } from "@/lib/extras/schemas/post";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import Link from "next/link";
+import React, { useEffect, useState } from "react";
 import CommentCount from "./components/comment-post/CommentCount";
 import { serverUrl } from "@/lib/environment";
 import LikeButton from "./components/like-post/LikeButton";
 import DeleteButton from "./components/delete-post/DeletePostButton";
 import CreatePost from "./components/create-post/CreatePost";
-import { betterAuthClient } from "@/lib/integrations/better-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const FeedPage = () => {
-  const router = useRouter();
-  const { data: sessionUser } = betterAuthClient.useSession();
   const [page, setPage] = useState(1);
-  const limit = 4;
+  const [slowLoad, setSlowLoad] = useState(false);
+  const limit = 10;
 
-  const { data, error, isPending } = useQuery({
+  const { data, error, isPending, refetch, isFetching } = useQuery({
     queryKey: ["feeds", page],
     queryFn: async () => {
-      const url =  `${serverUrl}/feeds?page=${page}&limit=${limit}`
-    
-      
-      const response = await fetch(url, {
-        method: "GET",
-        credentials: "include",
-      });
-
-      const json = await response.json();
-      console.log(json);
-      return feedSchema.parse(json);
+      const response = await fetch(
+        `${serverUrl}/feeds?page=${page}&limit=${limit}`,
+        { method: "GET", credentials: "include" }
+      );
+      if (!response.ok) {
+        throw new Error(
+          response.status === 401
+            ? "Your session has expired. Please log in again."
+            : "Failed to load the feed. The free server may still be waking up."
+        );
+      }
+      return feedSchema.parse(await response.json());
     },
     placeholderData: keepPreviousData,
+    // Render free tier cold-starts can take ~a minute: retry a couple of
+    // times with backoff instead of failing on the first attempt.
+    retry: 2,
+    retryDelay: (attempt) => Math.min(2000 * 2 ** attempt, 8000),
   });
 
+  useEffect(() => {
+    if (!isPending) return;
+    const timer = setTimeout(() => setSlowLoad(true), 4000);
+    return () => clearTimeout(timer);
+  }, [isPending]);
+
   if (error) {
-    console.log(error);
     return (
-      <Card>
-        <CardContent className="flex items-center justify-center text-destructive">
-          Something went wrong! {error.message}
+      <Card className="mx-auto mt-10 max-w-2xl">
+        <CardContent className="flex flex-col items-center gap-4 py-8 text-center">
+          <p className="text-destructive">{error.message}</p>
+          <Button variant="outline" onClick={() => refetch()}>
+            Try again
+          </Button>
         </CardContent>
       </Card>
     );
@@ -55,7 +67,13 @@ const FeedPage = () => {
 
   if (isPending) {
     return (
-      <div className="flex flex-col gap-4 max-w-4xl mx-auto px-4 mt-4">
+      <div className="mx-auto mt-4 flex max-w-4xl flex-col gap-4 px-4">
+        {slowLoad && (
+          <p className="text-center text-sm text-muted-foreground">
+            Waking up the free server — the first load can take up to a
+            minute.
+          </p>
+        )}
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i} className="w-full">
             <CardHeader>
@@ -66,7 +84,7 @@ const FeedPage = () => {
               <Skeleton className="h-4 w-5/6" />
               <Skeleton className="h-4 w-2/3" />
             </CardContent>
-            <CardFooter className="flex justify-between items-center">
+            <CardFooter className="flex items-center justify-between">
               <Skeleton className="h-4 w-24" />
               <div className="flex gap-4">
                 <Skeleton className="h-4 w-8" />
@@ -79,99 +97,104 @@ const FeedPage = () => {
     );
   }
 
+  const totalPages = data.totalPages ?? page;
+
   return (
-    <div className="relative">
-      <div className="flex flex-col items-stretch gap-4 max-w-4xl mx-auto px-4 ">
-        <div className=" w-full flex items-start">
-          {sessionUser && <CreatePost />}
-        </div>
-        {data.data.map((post) => (
-          <Card
-            key={post.id}
-            className="w-full cursor-pointer  hover:bg-gray-50 dark:hover:bg-gray-900"
-          >
-            <CardHeader className="relative group">
-              <h2
-                className="text-xl font-semibold cursor-pointer hover:underline underline-offset-4"
-                onClick={() => router.push(`/posts/${post.id}`)}
-              >
-                {post.title}
-              </h2>
-            </CardHeader>
+    <div className="relative pb-16">
+      <div className="mx-auto flex max-w-4xl flex-col items-stretch gap-4 px-4">
+        <h1 className="text-2xl font-bold">Latest on DevLedger</h1>
+        <CreatePost />
 
-            <CardContent>
-              <p className="text-sm text-muted-foreground ">
-                {post.text.length > 200
-                  ? `${post.text.slice(0, 200)}...`
-                  : post.text}
-              </p>
-              {post.text.length > 200 && (
-                <button
-                  onClick={() => router.push(`/posts/${post.id}`)}
-                  className="text-[#3B82F6] hover:text-blue-700 hover:underline underline-offset-2 mt-2 inline-block text-sm"
-                >
-                  Read more
-                </button>
-              )}
+        {data.data.length === 0 ? (
+          <Card>
+            <CardContent className="py-10 text-center text-muted-foreground">
+              No posts yet. Be the first to share something with the
+              community.
             </CardContent>
+          </Card>
+        ) : (
+          data.data.map((post) => (
+            <Card key={post.id} className="w-full hover:bg-accent/40">
+              <CardHeader>
+                <h2 className="text-xl font-semibold">
+                  <Link
+                    href={`/posts/${post.id}`}
+                    className="hover:underline hover:underline-offset-4"
+                  >
+                    {post.title}
+                  </Link>
+                </h2>
+              </CardHeader>
 
-            <CardFooter className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t ">
-              <span
-                className="text-xs text-muted-foreground order-first sm:order-none hover:text-[#3B82F6]"
-                onClick={() => router.push(`/users-profile/${post.author.id}`)}
-              >
-                by {post.author.name}{" "}
-              </span>
-              <span className="text-xs text-muted-foreground order-first sm:order-none">
-                {new Date(post.createdAt).toLocaleString()}
-              </span>
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-normal">
-                <div className="flex items-center gap-2 sm:gap-4">
-                  <LikeButton postId={post.id} />
-                  <div className="flex">
-                    <span
-                      className="text-md text-[#3B82F6] hover:text-blue-700 hover:underline cursor-pointer whitespace-nowrap"
-                      onClick={() => router.push(`/posts/${post.id}`)}
-                    >
-                      Comments
-                    </span>
-                    <CommentCount postId={post.id} />
+              <CardContent>
+                <p className="text-sm whitespace-pre-line text-muted-foreground">
+                  {post.text.length > 280
+                    ? `${post.text.slice(0, 280)}...`
+                    : post.text}
+                </p>
+                {post.text.length > 280 && (
+                  <Link
+                    href={`/posts/${post.id}`}
+                    className="mt-2 inline-block text-sm text-blue-600 hover:underline hover:underline-offset-2 dark:text-blue-400"
+                  >
+                    Read more
+                  </Link>
+                )}
+              </CardContent>
+
+              <CardFooter className="flex flex-col items-start justify-between gap-3 border-t sm:flex-row sm:items-center">
+                <span className="text-xs text-muted-foreground">
+                  by{" "}
+                  <Link
+                    href={`/users-profile/${post.author.id}`}
+                    className="hover:text-blue-600 hover:underline"
+                  >
+                    {post.author.name ?? "Anonymous"}
+                  </Link>{" "}
+                  · {new Date(post.createdAt).toLocaleString()}
+                </span>
+                <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-normal">
+                  <div className="flex items-center gap-2 sm:gap-4">
+                    <LikeButton postId={post.id} />
+                    <div className="flex items-center">
+                      <Link
+                        href={`/posts/${post.id}`}
+                        className="text-blue-600 whitespace-nowrap hover:underline dark:text-blue-400"
+                      >
+                        Comments
+                      </Link>
+                      <CommentCount postId={post.id} />
+                    </div>
                   </div>
-                </div>
-                <div className="sm:ml-4">
                   <DeleteButton postId={post.id} authorId={post.author.id} />
                 </div>
-              </div>
-            </CardFooter>
-          </Card>
-        ))}
+              </CardFooter>
+            </Card>
+          ))
+        )}
 
-        <div className="flex justify-between items-center mt-4">
-          <button
-            onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-            disabled={page === 1}
-            className="px-4 py-2 bg-blue-500 text-white rounded disabled:opacity-50"
-          >
-            Previous
-          </button>
-
-          <span className="text-muted-foreground">Page {page}</span>
-
-          <button
-            onClick={() => {
-              if (data && data.data.length === limit) {
-                setPage((prev) => prev + 1);
-              }
-            }}
-            disabled={!(data && data.data.length === limit)}
-            className="px-4 py-2 bg-blue-500 text-white rounded disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
+        {totalPages > 1 && (
+          <div className="mt-4 flex items-center justify-between">
+            <Button
+              variant="outline"
+              onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+              disabled={page === 1 || isFetching}
+            >
+              Previous
+            </Button>
+            <span className="text-sm text-muted-foreground">
+              Page {page} of {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}
+              disabled={page >= totalPages || isFetching}
+            >
+              Next
+            </Button>
+          </div>
+        )}
       </div>
-
-      {/* Floating Button injected here */}
     </div>
   );
 };

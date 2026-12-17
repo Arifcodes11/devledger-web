@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import React, { useState } from "react";
 import { apiResponseSchema } from "@/lib/extras/schemas/user";
 import CommentCount from "../feeds/components/comment-post/CommentCount";
@@ -24,8 +24,7 @@ import { serverUrl } from "@/lib/environment";
 
 const UserProfilePage = () => {
   const { data: sessionUser } = betterAuthClient.useSession();
-  const router = useRouter();
-  const { data, error, isLoading } = useQuery({
+  const { data, error, isLoading, refetch } = useQuery({
     queryKey: ["current-user"],
     queryFn: async () => {
       const response = await fetch(`${serverUrl}/profile/me`, {
@@ -65,7 +64,7 @@ const UserProfilePage = () => {
           {error.message}
         </CardContent>
         <CardFooter className="justify-center pb-6">
-          <Button variant="outline" onClick={() => router.refresh()}>
+          <Button variant="outline" onClick={() => refetch()}>
             Try Again
           </Button>
         </CardFooter>
@@ -104,7 +103,7 @@ const UserProfilePage = () => {
         <CardHeader className="flex flex-col sm:flex-row items-center sm:items-center gap-4">
           <Avatar className="h-16 w-16">
             <AvatarImage
-              src={data.image || "https://github.com/shadcn.png"}
+              src={data.image || undefined}
               alt={data.name || "User"}
             />
             <AvatarFallback>
@@ -190,7 +189,7 @@ const UserProfilePage = () => {
                     key={post.id}
                     className="cursor-pointer hover:bg-accent/50 transition-colors w-full"
                   >
-                    <CardHeader>{post.title}</CardHeader>
+                    <CardHeader><Link href={`/posts/${post.id}`} className="font-semibold hover:underline hover:underline-offset-4">{post.title}</Link></CardHeader>
                     <CardContent>
                       <p className="line-clamp-3">{post.text}</p>
                       <p className="mt-2 text-xs text-muted-foreground">
@@ -225,7 +224,7 @@ const UserProfilePage = () => {
               <div className="flex flex-col gap-4">
                 {data.likedPosts.map((likedPost) => (
                   <Card key={likedPost.postId} className="p-2">
-                    <CardHeader>{likedPost.title}</CardHeader>
+                    <CardHeader><Link href={`/posts/${likedPost.postId}`} className="font-semibold hover:underline hover:underline-offset-4">{likedPost.title}</Link></CardHeader>
                     <CardContent>
                       <p className="text-xs text-muted-foreground">
                         Liked at:{" "}
@@ -251,7 +250,7 @@ const UserProfilePage = () => {
                     className="p-2"
                     key={`${commentedPost.postId}-${commentedPost.commentedAt}`}
                   >
-                    <CardHeader>{commentedPost.title}</CardHeader>
+                    <CardHeader><Link href={`/posts/${commentedPost.postId}`} className="font-semibold hover:underline hover:underline-offset-4">{commentedPost.title}</Link></CardHeader>
                     <CardContent>
                       <p className="text-xs text-muted-foreground">
                         Commented at:{" "}
