@@ -6,12 +6,13 @@ DevLedger is a Hacker News 2.0 community: post technology stories, discuss
 them, like what is useful, and search the whole archive by asking questions
 in plain English (natural-language AI search with ranked sources).
 
-- **Live app:** https://getdevledger.vercel.app
+- **Live demo:** [getdevledger.vercel.app](https://getdevledger.vercel.app)
 - **Backend:** [devledger-api](https://github.com/Arifcodes11/devledger-api) — live API https://devledger-api-ynsy.onrender.com
 - **Built:** 2025
+- Individual academic project — built solo (2025)
 - **Demo login:** `demo@devledger.app` / `Demo@12345` (one-click button on the log-in page)
 
-<p align="center"><img src="docs/screenshot.jpg" alt="DevLedger" width="720"></p>
+<p align="center"><img src="docs/screenshot.jpg" alt="DevLedger — technology news feed" width="720"></p>
 
 ## Features
 
@@ -87,3 +88,5 @@ long-term at no cost.
 ## Author
 
 Built by [Mohammed Arif](https://github.com/Arifcodes11).
+
+© 2025 Mohammed Arif. All rights reserved.
