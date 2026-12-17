@@ -42,7 +42,7 @@ export const SearchBar = () => {
           setQuery(e.target.value);
         }}
         className={clsx(
-          "w-full border-blue-400 transition-all duration-300",
+          "w-full border-primary/50 transition-all duration-300",
           isHovered ? "sm:w-96" : "sm:w-64"
         )}
       />

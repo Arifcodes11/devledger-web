@@ -53,7 +53,7 @@ const CommentForm = ({ postId }: CommentFormProps) => {
   if (!sessionUser) {
     return (
       <p className="mx-auto w-full max-w-3xl px-4 py-3 text-center text-sm text-muted-foreground">
-        <Link href="/log-in" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+        <Link href="/log-in" className="font-medium text-primary hover:underline dark:text-blue-400">
           Log in
         </Link>{" "}
         to join the discussion.
@@ -73,7 +73,7 @@ const CommentForm = ({ postId }: CommentFormProps) => {
         >
           <input
             type="text"
-            className="flex-1 border border-gray-300 dark:border-gray-700 rounded-md px-3 py-2 text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-blue-500 bg-transparent"
+            className="flex-1 border border-input rounded-md px-3 py-2 text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-ring bg-transparent"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Write a comment..."
@@ -81,7 +81,7 @@ const CommentForm = ({ postId }: CommentFormProps) => {
           <button
             type="submit"
             disabled={mutation.isPending || !content.trim()}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm md:w-auto w-full disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-primary text-primary-foreground hover:opacity-90 px-4 py-2 rounded-md text-sm md:w-auto w-full disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {mutation.isPending ? (
               <div className="flex items-center gap-2">

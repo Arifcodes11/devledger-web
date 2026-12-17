@@ -70,7 +70,7 @@ const CreatePost = () => {
               <AvatarImage src={user?.image || undefined} alt={user?.name || "You"} />
               <AvatarFallback>{user?.name?.charAt(0)?.toUpperCase() || "U"}</AvatarFallback>
             </Avatar>
-            <div className="flex-1 border border-blue-400 text-gray-500 px-4 py-2 rounded-full dark:hover:bg-gray-950 transition">
+            <div className="flex-1 border border-primary/50 text-muted-foreground px-4 py-2 rounded-full hover:bg-accent/60 transition">
               Create a post
             </div>
           </div>

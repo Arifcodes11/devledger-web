@@ -42,13 +42,13 @@ const PostPage = async ({
         >
           ← Back to feed
         </Link>
-        <Card className="w-full">
+        <Card className="w-full border-border bg-card shadow-sm">
           <CardHeader>
-            <h1 className="text-2xl font-bold">{data.title}</h1>
+            <h1 className="font-display text-3xl font-semibold text-balance sm:text-4xl">{data.title}</h1>
           </CardHeader>
 
           <CardContent>
-            <p className="text-sm whitespace-pre-line text-muted-foreground">
+            <p className="text-base leading-relaxed whitespace-pre-line text-foreground/85">
               {data.text}
             </p>
           </CardContent>
@@ -60,7 +60,7 @@ const PostPage = async ({
               by{" "}
               <Link
                 href={`/users-profile/${data.authorId}`}
-                className="hover:text-blue-600 hover:underline"
+                className="hover:text-primary hover:underline"
               >
                 {data.author.name ?? "Anonymous"}
               </Link>{" "}
@@ -73,7 +73,7 @@ const PostPage = async ({
           </CardFooter>
         </Card>
 
-        <h2 className="pt-2 text-lg font-semibold">Discussion</h2>
+        <h2 className="font-display border-b border-border pt-4 pb-2 text-2xl font-semibold">Discussion</h2>
         <CommentForm postId={data.id} />
         <CommentList postId={data.id} />
       </div>

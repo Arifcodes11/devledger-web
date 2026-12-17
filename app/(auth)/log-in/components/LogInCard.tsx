@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LogoMark } from "@/components/ui/Logo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -73,9 +74,9 @@ export const LogInCard = () => {
 
   
   return (
-    <Card className="w-full max-w-md">
+    <Card className="reveal w-full max-w-md border-border bg-card shadow-xl">
       <CardHeader>
-        <CardTitle>Welcome back!</CardTitle>
+        <div className="flex items-center gap-3"><LogoMark className="h-11 w-11" /><CardTitle className="font-display text-3xl font-semibold">Welcome back!</CardTitle></div>
         <CardDescription>Technology news and discussion for engineers.</CardDescription>
       </CardHeader>
 
@@ -206,7 +207,7 @@ export const LogInCard = () => {
         Don&apos;t have an account?{" "}
         <Link
           href="/sign-up"
-          className="hover:underline hover:underline-offset-4 text-blue-600 "
+          className="hover:underline hover:underline-offset-4 text-primary "
         >
           <span className="px-2">Sign Up</span>
         </Link>

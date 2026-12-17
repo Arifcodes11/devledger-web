@@ -110,8 +110,8 @@ const LikeButton = ({ postId }: { postId: string }) => {
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 animate-pulse">
-        <div className="w-6 h-6 bg-gray-200 rounded-full" />
-        <div className="w-8 h-4 bg-gray-200 rounded" />
+        <div className="w-6 h-6 bg-muted rounded-full" />
+        <div className="w-8 h-4 bg-muted rounded" />
       </div>
     );
   }
@@ -137,18 +137,18 @@ const LikeButton = ({ postId }: { postId: string }) => {
           {data?.liked ? (
             <HeartSolid className="w-6 h-6 text-red-500" />
           ) : (
-            <HeartOutline className="w-6 h-6 text-gray-600 hover:text-red-400" />
+            <HeartOutline className="w-6 h-6 text-muted-foreground hover:text-red-400" />
           )}
           {mutation.isPending && (
             <div className="absolute inset-0 animate-ping rounded-full bg-red-100" />
           )}
         </button>
       ) : (
-        <HeartOutline className="w-6 h-6 text-gray-400 cursor-default" />
+        <HeartOutline className="w-6 h-6 text-muted-foreground cursor-default" />
       )}
       <span
         className={`text-sm font-medium ${
-          data?.count ? "text-red-500" : "text-gray-500"
+          data?.count ? "text-red-500" : "text-muted-foreground"
         }`}
       >
         {data?.count ?? 0}

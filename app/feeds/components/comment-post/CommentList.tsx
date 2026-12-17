@@ -142,7 +142,7 @@ const CommentList = ({ postId }: Props) => {
                   />
                   <div className="flex gap-2 mt-2">
                     <button
-                      className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50"
+                      className="px-4 py-1.5 bg-primary text-primary-foreground text-sm rounded hover:opacity-90 disabled:opacity-50"
                       onClick={() =>
                         editMutation.mutate({
                           commentId: comment.id,
@@ -161,7 +161,7 @@ const CommentList = ({ postId }: Props) => {
                       )}
                     </button>
                     <button
-                      className="px-4 py-1.5 bg-gray-500 hover:bg-gray-300 text-sm rounded"
+                      className="px-4 py-1.5 bg-secondary text-secondary-foreground hover:bg-accent text-sm rounded"
                       onClick={() => setEditingId(null)}
                       disabled={editMutation.isPending}
                     >
@@ -171,17 +171,17 @@ const CommentList = ({ postId }: Props) => {
                 </>
               ) : (
                 <div>
-                  <div className="text-m font-extrabold  text-gray-800 dark:text-gray-100">
+                  <div className="text-m font-extrabold  text-foreground">
                     {comment.user.name ?? "Anonymous"}
                   </div>
-                  <p className="text-sm text-gray-700 dark:text-gray-200 break-words">
+                  <p className="text-sm text-foreground/85 break-words">
                     {comment.content}
                   </p>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                  <div className="text-xs text-muted-foreground dark:text-muted-foreground">
                     {new Date(comment.createdAt).toLocaleString()}
                   </div>
                   {isAuthor && (
-                    <div className="flex gap-4 mt-1 text-xs text-blue-600">
+                    <div className="flex gap-4 mt-1 text-xs text-primary">
                       <button
                         onClick={() => {
                           setEditingId(comment.id);

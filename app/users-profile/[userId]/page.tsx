@@ -81,7 +81,7 @@ const ProfilePage = async ({
         </CardContent>
       </Card>
 
-      <h2 className="mb-4 text-xl font-semibold">
+      <h2 className="font-display mb-4 border-b border-border pb-2 text-2xl font-semibold">
         Posts by {user.name || "this member"}
       </h2>
       {user.posts.length === 0 ? (
@@ -116,7 +116,7 @@ const ProfilePage = async ({
                   <div className="flex items-center">
                     <Link
                       href={`/posts/${post.id}`}
-                      className="text-blue-600 hover:underline dark:text-blue-400"
+                      className="text-primary hover:underline dark:text-blue-400"
                     >
                       Comments
                     </Link>

@@ -13,7 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LogoMark } from "@/components/ui/Logo";
 import { betterAuthClient } from "@/lib/integrations/better-auth";
 
 const EXAMPLE_QUERIES = [
@@ -84,117 +84,151 @@ export default function RootPage() {
   }, [session, router]);
 
   return (
-    <div className="mx-auto max-w-5xl pb-20">
-      {/* Hero */}
-      <section className="flex flex-col items-center gap-6 py-16 text-center sm:py-24">
-        <span className="rounded-full border px-3 py-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Hacker News 2.0 — with AI search
-        </span>
-        <h1 className="max-w-3xl text-4xl font-extrabold text-balance sm:text-5xl md:text-6xl">
-          DevLedger
-        </h1>
-        <p className="max-w-2xl text-lg text-balance text-muted-foreground sm:text-xl">
-          Technology news and discussion for engineers.
-        </p>
-        <p className="max-w-2xl text-base text-muted-foreground">
-          Post stories, discuss them with other developers, and search the
-          whole archive by asking questions in plain English.
-        </p>
-        <div className="flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-          <Button asChild size="lg" className="w-full sm:w-auto">
-            <Link href="/sign-up">
-              Create a free account <ArrowRight className="ml-1 h-4 w-4" />
+    <div className="mx-auto max-w-6xl pb-16">
+      {/* Masthead */}
+      <section className="reveal pt-10 text-center sm:pt-14">
+        <div className="flex items-center justify-between border-y border-foreground/60 py-2 text-[11px] font-semibold tracking-[0.22em] uppercase">
+          <span>Est. 2025</span>
+          <span className="hidden sm:inline">For engineers, by engineers</span>
+          <span>Free to read</span>
+        </div>
+        <div className="flex flex-col items-center gap-5 pt-10 pb-8 sm:pt-14">
+          <LogoMark className="h-16 w-16 drop-shadow-md transition-transform duration-500 hover:rotate-[8deg] sm:h-20 sm:w-20" />
+          <h1 className="font-display text-6xl font-semibold tracking-tight text-balance sm:text-7xl md:text-8xl">
+            Dev<span className="text-primary italic">Ledger</span>
+          </h1>
+          <p className="font-display max-w-2xl text-2xl text-balance italic sm:text-3xl">
+            Technology news and discussion for engineers.
+          </p>
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
+            Post stories, argue about them with other developers, and search
+            the whole archive by asking questions in plain English.
+          </p>
+          <div className="flex w-full flex-col items-center justify-center gap-3 pt-2 sm:w-auto sm:flex-row">
+            <Button asChild size="lg" className="w-full rounded-full px-7 shadow-md transition-transform hover:-translate-y-0.5 sm:w-auto">
+              <Link href="/sign-up">
+                Create a free account <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="w-full rounded-full bg-card px-7 transition-transform hover:-translate-y-0.5 sm:w-auto">
+              <Link href="/log-in">Log in</Link>
+            </Button>
+          </div>
+          <div className="rounded-full border border-dashed border-primary/50 bg-card px-5 py-2.5 text-sm shadow-sm">
+            <span className="font-semibold text-primary">Try the demo:</span>{" "}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px]">
+              demo@devledger.app
+            </code>{" "}
+            /{" "}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px]">
+              Demo@12345
+            </code>{" "}
+            — or one-click demo login on the{" "}
+            <Link href="/log-in" className="font-medium text-primary underline underline-offset-4">
+              log-in page
             </Link>
-          </Button>
-          <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
-            <Link href="/log-in">Log in</Link>
-          </Button>
+            .
+          </div>
         </div>
-        <div className="rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-          <span className="font-medium">Try the demo:</span>{" "}
-          <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[13px]">
-            demo@devledger.app
-          </code>{" "}
-          /{" "}
-          <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[13px]">
-            Demo@12345
-          </code>{" "}
-          — or use the one-click demo login on the{" "}
-          <Link href="/log-in" className="font-medium underline underline-offset-4">
-            log-in page
-          </Link>
-          .
-        </div>
+        <div className="border-t-4 border-double border-foreground/60" />
       </section>
 
-      {/* AI search examples */}
-      <section className="pb-16">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-xl">
-              <Sparkles className="h-5 w-5" /> Ask DevLedger anything
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">
-              AI search ranks every post and comment by relevance to your
-              question and returns a short answer with its sources. Try one:
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {EXAMPLE_QUERIES.map((query) => (
-                <Button key={query} asChild variant="outline" size="sm" className="rounded-full">
-                  <Link href={`/feeds/search?q=${encodeURIComponent(query)}`}>
-                    {query}
-                  </Link>
-                </Button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+      {/* AI search index */}
+      <section className="reveal reveal-1 grid gap-8 py-12 md:grid-cols-[1fr_1.4fr] md:gap-12">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.22em] text-primary uppercase">
+            The archive, interrogated
+          </p>
+          <h2 className="font-display pt-3 text-3xl font-semibold text-balance sm:text-4xl">
+            Ask DevLedger anything
+          </h2>
+          <p className="pt-3 leading-relaxed text-muted-foreground">
+            AI search ranks every post and comment by relevance to your
+            question and returns a short answer with its sources. Start with
+            one of these:
+          </p>
+        </div>
+        <ol className="divide-y divide-border border-y border-border">
+          {EXAMPLE_QUERIES.map((query, i) => (
+            <li key={query}>
+              <Link
+                href={`/feeds/search?q=${encodeURIComponent(query)}`}
+                className="group flex items-baseline gap-4 py-4 transition-colors hover:bg-accent/50"
+              >
+                <span className="font-display text-lg font-semibold text-primary tabular-nums">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="font-display text-xl group-hover:underline group-hover:underline-offset-4">
+                  “{query}”
+                </span>
+                <ArrowRight className="ml-auto h-4 w-4 shrink-0 self-center text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+              </Link>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* Features */}
-      <section className="pb-16">
-        <h2 className="pb-6 text-center text-2xl font-bold sm:text-3xl">
-          Everything a developer community needs
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <Card key={feature.title}>
-              <CardHeader>
-                <feature.icon className="h-6 w-6" />
-                <CardTitle className="text-base">{feature.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">{feature.text}</p>
-              </CardContent>
-            </Card>
+      {/* Features as editorial columns */}
+      <section className="reveal reveal-2 border-t-2 border-foreground/60 py-12">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-8">
+          <h2 className="font-display text-3xl font-semibold sm:text-4xl">
+            Everything a developer community needs
+          </h2>
+          <span className="text-[11px] font-semibold tracking-[0.22em] text-muted-foreground uppercase">
+            Six sections
+          </span>
+        </div>
+        <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature, i) => (
+            <article
+              key={feature.title}
+              className="group border-t border-border pt-5 transition-colors hover:border-primary/60"
+            >
+              <div className="flex items-center justify-between">
+                <feature.icon className="h-6 w-6 text-primary transition-transform duration-300 group-hover:-translate-y-0.5" />
+                <span className="font-display text-sm text-muted-foreground tabular-nums">
+                  §{i + 1}
+                </span>
+              </div>
+              <h3 className="font-display pt-3 text-xl font-semibold">
+                {feature.title}
+              </h3>
+              <p className="pt-2 text-sm leading-relaxed text-muted-foreground">
+                {feature.text}
+              </p>
+            </article>
           ))}
         </div>
       </section>
 
       {/* How it works */}
-      <section className="pb-16">
-        <h2 className="pb-6 text-center text-2xl font-bold sm:text-3xl">
+      <section className="reveal reveal-3 rounded-2xl border border-border bg-card px-6 py-10 shadow-sm sm:px-10">
+        <h2 className="font-display text-center text-3xl font-semibold sm:text-4xl">
           How it works
         </h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {STEPS.map((step) => (
-            <Card key={step.title}>
-              <CardHeader>
-                <CardTitle className="text-base">{step.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">{step.text}</p>
-              </CardContent>
-            </Card>
+        <div className="grid gap-8 pt-8 md:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <div key={step.title} className="text-center md:text-left">
+              <span className="font-display inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground shadow-md">
+                {i + 1}
+              </span>
+              <h3 className="font-display pt-4 text-xl font-semibold">
+                {step.title.replace(/^\d+\.\s*/, "")}
+              </h3>
+              <p className="pt-2 text-sm leading-relaxed text-muted-foreground">
+                {step.text}
+              </p>
+            </div>
           ))}
         </div>
       </section>
 
-      <footer className="border-t pt-6 text-center text-sm text-muted-foreground">
-        DevLedger — built with Next.js, Hono, Prisma, BetterAuth and Neon
-        Postgres. Runs entirely on free tiers (Vercel + Render + Neon).
+      <footer className="mt-12 flex flex-col items-center gap-3 border-t border-foreground/60 pt-6 text-center text-sm text-muted-foreground">
+        <LogoMark className="h-8 w-8" />
+        <p>
+          DevLedger · Built in 2025 · Next.js, Hono, Prisma, BetterAuth and
+          Neon Postgres — entirely on free tiers (Vercel + Render + Neon).
+        </p>
       </footer>
     </div>
   );

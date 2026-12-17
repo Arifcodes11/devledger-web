@@ -206,7 +206,7 @@ export default function SearchResults() {
       )}
 
       {query && mode === "ai" && aiQuery.data && (
-        <Card className="border-blue-200 bg-blue-50/60 dark:border-blue-900 dark:bg-blue-950/30">
+        <Card className="border-primary/30 bg-accent/60">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
               <Sparkles className="h-4 w-4" /> Answer

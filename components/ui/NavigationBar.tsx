@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ModeToggle } from "@/components/ui/ModeToggle";
+import { Logo } from "@/components/ui/Logo";
 import { betterAuthClient } from "@/lib/integrations/better-auth";
 import { House, LogOutIcon, SearchIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
@@ -26,15 +27,16 @@ const NavigationBar = () => {
   const [showMobileSearch, setShowMobileSearch] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 mx-auto w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <nav className="sticky top-0 z-50 mx-auto w-full border-b-2 border-foreground/70 bg-background/92 shadow-[0_1px_0_0_var(--border)] backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
               href={user ? "/feeds" : "/"}
-              className="text-2xl font-extrabold tracking-tight"
+              aria-label="DevLedger home"
+              className="transition-transform duration-300 hover:-rotate-3 hover:scale-[1.03]"
             >
-              Dev<span className="text-blue-600 dark:text-blue-400">Ledger</span>
+              <Logo />
             </Link>
           </div>
 
@@ -61,7 +63,7 @@ const NavigationBar = () => {
 
             {user ? (
               <>
-                <Link href="/feeds" aria-label="Feed" className="hover:text-blue-600">
+                <Link href="/feeds" aria-label="Feed" className="transition-colors hover:text-primary">
                   <House className="h-5 w-5" />
                 </Link>
                 <DropdownMenu>
@@ -83,7 +85,7 @@ const NavigationBar = () => {
                     </Button>
                   </DropdownMenuTrigger>
 
-                  <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuContent align="end" className="w-56 bg-popover shadow-xl">
                     <DropdownMenuLabel className="font-normal">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">
