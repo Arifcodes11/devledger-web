@@ -74,7 +74,13 @@ retries the feed automatically.
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
 
+## Deployment note
+
+Originally deployed on Microsoft Azure. Moved to Vercel + Render + Neon
+free tiers because Azure's free subscription is time-limited (popular
+services free for 12 months, then pay-as-you-go) — this setup stays live
+long-term at no cost.
+
 ## Author
 
-Built by [Mohammed Arif](https://github.com/Arifcodes11) as part of the
-Stack Lane Placement 360 program (Hacker News 2.0 minor project).
+Built by [Mohammed Arif](https://github.com/Arifcodes11).
