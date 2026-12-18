@@ -85,6 +85,18 @@ free tiers because Azure's free subscription is time-limited (popular
 services free for 12 months, then pay-as-you-go) — this setup stays live
 long-term at no cost.
 
+## Development & project structure
+
+Backend: [devledger-api](https://github.com/Arifcodes11/devledger-api) — live API https://devledger-api-ynsy.onrender.com
+
+| Document | Contents |
+| --- | --- |
+| [docs/PRINCIPLES.md](docs/PRINCIPLES.md) | Development principles (SOLID, DRY, KISS, YAGNI, 12-Factor, secure by design) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Frontend/backend separation and repository layout |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup, scripts and verification checklist |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting, environment and rollback |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+
 ## Author
 
 Built by [Mohammed Arif](https://github.com/Arifcodes11).
