@@ -85,6 +85,17 @@ free tiers because Azure's free subscription is time-limited (popular
 services free for 12 months, then pay-as-you-go) — this setup stays live
 long-term at no cost.
 
+## Security
+
+- Security headers on every response (Content-Security-Policy, X-Frame-Options
+  DENY, X-Content-Type-Options nosniff, Referrer-Policy, Permissions-Policy,
+  HSTS); `X-Powered-By` disabled.
+- No secrets in the client: the only public env var is `NEXT_PUBLIC_SERVER_URL`.
+  Sessions are httpOnly cookies issued by the API — never stored in JS.
+- All user content is rendered as text by React (no `dangerouslySetInnerHTML`),
+  so post/comment text cannot inject markup.
+- API calls go only to the DevLedger API origin (enforced by CSP `connect-src`).
+
 ## Development & project structure
 
 Backend: [devledger-api](https://github.com/Arifcodes11/devledger-api) — live API https://devledger-api-ynsy.onrender.com
