@@ -1,115 +1,74 @@
-# DevLedger — Web
+# DevLedger — the engineers' ledger
 
-**Technology news and discussion for engineers.**
+**Where engineers read, post, and ask anything.**
 
-DevLedger is a Hacker News 2.0 community: post technology stories, discuss
-them, like what is useful, and search the whole archive by asking questions
-in plain English (natural-language AI search with ranked sources).
+A Hacker News 2.0 community: share technology stories, discuss them,
+like what's useful — then search the whole archive by asking questions
+in plain English, with ranked sources.
 
-- **Live demo:** [getdevledger.vercel.app](https://getdevledger.vercel.app)
-- **Backend:** [devledger-api](https://github.com/Arifcodes11/devledger-api) — live API https://devledger-api-ynsy.onrender.com
-- **Built:** 2025
-- Individual academic project — built solo (2025)
-- **Demo login:** `demo@devledger.app` / `Demo@12345` (one-click button on the log-in page)
+**Live:** [getdevledger.vercel.app](https://getdevledger.vercel.app) ·
+**Demo:** `demo@devledger.app` / `Demo@12345` (one-click button on the log-in page) ·
+**Backend:** [devledger-api](https://github.com/Arifcodes11/devledger-api)
 
-<p align="center"><img src="docs/screenshot.jpg" alt="DevLedger — technology news feed" width="720"></p>
+![DevLedger feed](docs/screenshot.jpg)
 
-## Features
+## In this edition
 
-- Email/password auth (BetterAuth) with client-side route guards
-- Latest-posts feed with pagination, post creation and deletion
-- Comments with edit/delete, comment counts, optimistic likes
-- Public member profiles + private profile (my posts / liked / commented)
-- **AI search:** natural-language questions ranked over posts + comments
-  (TF-IDF retrieval, optional Gemini summary) with relevance scores
-- Keyword search, light/dark themes, cold-start-aware loading states
+- **Feed** — latest posts with pagination, post creation/deletion,
+  comments with edit/delete and counts, optimistic likes.
+- **Ask anything** — natural-language AI search ranks posts + comments
+  (TF-IDF retrieval, optional Gemini summary) with relevance scores;
+  classic keyword search sits beside it.
+- **Profiles** — public member pages, plus a private view of your
+  posts, likes and comments.
+- **Details** — BetterAuth email/password, light/dark themes, and
+  cold-start-aware loading (the free API sleeps; the UI says it's
+  waking up and retries the feed).
 
 ## Stack
 
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 ·
-shadcn/ui (Radix) · TanStack Query · BetterAuth client · Zod
+shadcn/ui (Radix) · TanStack Query · BetterAuth client · Zod.
+Deployed on Vercel; talks to the Hono API on Render + Neon Postgres.
 
-## Architecture
-
-```
-Browser ──► Vercel (this repo, Next.js)
-   │
-   └─────► Render (devledger-api, Hono) ──► Neon Postgres
-             BetterAuth session cookie (SameSite=None; Secure)
+```text
+Browser ──► Vercel (this repo) ──► Render (devledger-api) ──► Neon
+            credentials:"include"   BetterAuth session cookie
 ```
 
-The session cookie lives on the API domain, so the frontend guards routes
-client-side with `useSession()` — Next.js middleware on the Vercel domain
-can never see the cookie. Every API fetch sends `credentials: "include"`.
+The session cookie lives on the API domain, so routes are guarded
+client-side with `useSession()` — middleware on the Vercel domain can
+never see that cookie.
 
-## Local setup
+## Run it locally
 
-Prerequisites: Node.js 20+, and the API running locally (see `devledger-api`).
+Needs Node.js 20+ and the API running locally (see
+[devledger-api](https://github.com/Arifcodes11/devledger-api)).
 
 ```bash
+git clone https://github.com/Arifcodes11/devledger-web.git
+cd devledger-web
 npm install
-cp .env.example .env.local   # NEXT_PUBLIC_SERVER_URL=http://localhost:3000
+cp .env.example .env.local
 npm run dev                  # http://localhost:4000
 ```
 
-## Environment variables
-
 | Variable | Required | Description |
-| --- | --- | --- |
+|---|---|---|
 | `NEXT_PUBLIC_SERVER_URL` | Yes | Public API URL, no trailing slash. Local: `http://localhost:3000` · Production: `https://devledger-api-ynsy.onrender.com` |
 
-## Deployment (free tier, no card)
+That's the only env var — no secrets in the client; sessions are
+httpOnly cookies issued by the API.
 
-1. Import this repo into **Vercel** (Hobby plan, Next.js preset).
-2. Set `NEXT_PUBLIC_SERVER_URL=https://devledger-api-ynsy.onrender.com`.
-3. Deploy. Then set the API's `WEB_CLIENT_URL` to the Vercel URL
-   (`https://getdevledger.vercel.app`) so CORS + auth trust the origin.
+## Status & docs
 
-Note: the Render free API sleeps when idle; the first request after a
-while can take up to a minute. The UI shows a "waking up" message and
-retries the feed automatically.
+Live on free tiers (Vercel + Render + Neon; originally Azure, moved to
+stay up at no cost). First request after idle can take up to a minute
+while the API wakes. Scripts: `dev` (port 4000), `build`, `start`, `lint`.
+Docs: [Architecture](docs/ARCHITECTURE.md) ·
+[Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) ·
+[Principles](docs/PRINCIPLES.md) · [Contributing](CONTRIBUTING.md) ·
+[Security](SECURITY.md)
 
-## Scripts
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Dev server on port 4000 |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
-| `npm run lint` | ESLint |
-
-## Deployment note
-
-Originally deployed on Microsoft Azure. Moved to Vercel + Render + Neon
-free tiers because Azure's free subscription is time-limited (popular
-services free for 12 months, then pay-as-you-go) — this setup stays live
-long-term at no cost.
-
-## Security
-
-- Security headers on every response (Content-Security-Policy, X-Frame-Options
-  DENY, X-Content-Type-Options nosniff, Referrer-Policy, Permissions-Policy,
-  HSTS); `X-Powered-By` disabled.
-- No secrets in the client: the only public env var is `NEXT_PUBLIC_SERVER_URL`.
-  Sessions are httpOnly cookies issued by the API — never stored in JS.
-- All user content is rendered as text by React (no `dangerouslySetInnerHTML`),
-  so post/comment text cannot inject markup.
-- API calls go only to the DevLedger API origin (enforced by CSP `connect-src`).
-
-## Development & project structure
-
-Backend: [devledger-api](https://github.com/Arifcodes11/devledger-api) — live API https://devledger-api-ynsy.onrender.com
-
-| Document | Contents |
-| --- | --- |
-| [docs/PRINCIPLES.md](docs/PRINCIPLES.md) | Development principles (SOLID, DRY, KISS, YAGNI, 12-Factor, secure by design) |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Frontend/backend separation and repository layout |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup, scripts and verification checklist |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting, environment and rollback |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
-
-## Author
-
-Built by [Mohammed Arif](https://github.com/Arifcodes11).
-
-© 2025 Mohammed Arif. All rights reserved.
+Built solo by [Mohd Arif](https://github.com/Arifcodes11), Software Engineer.
+MIT licensed — see [LICENSE](./LICENSE).
